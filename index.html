@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#6366f1">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="HomeBase">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <title>HomeBase OS</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f172a; }
+    #app-frame { width: 100%; height: 100%; border: none; }
+    #loader {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: #0f172a; color: #94a3b8; z-index: 10;
+      transition: opacity 0.3s ease;
+    }
+    #loader .emoji { font-size: 48px; margin-bottom: 16px; }
+    #loader .text { font-size: 16px; font-weight: 500; }
+    #loader .sub { font-size: 12px; margin-top: 8px; opacity: 0.6; }
+    .loader-bar { width: 200px; height: 3px; background: #1e293b; border-radius: 2px; margin-top: 20px; overflow: hidden; }
+    .loader-bar-fill { height: 100%; width: 0%; background: #6366f1; border-radius: 2px; animation: loading 2s ease-in-out infinite; }
+    @keyframes loading { 0% { width: 0%; margin-left: 0; } 50% { width: 60%; margin-left: 20%; } 100% { width: 0%; margin-left: 100%; } }
+    #offline-banner {
+      display: none; position: fixed; top: 0; left: 0; right: 0;
+      background: #f59e0b; color: #000; text-align: center;
+      padding: 6px; font-size: 13px; font-weight: 500; z-index: 20;
+    }
+  </style>
+</head>
+<body>
+  <div id="offline-banner">You're offline — changes will sync when connection returns</div>
+  <div id="loader">
+    <div class="emoji">🏠</div>
+    <div class="text">Loading HomeBase OS...</div>
+    <div class="sub">Connecting to your data</div>
+    <div class="loader-bar"><div class="loader-bar-fill"></div></div>
+  </div>
+
+  <!-- IMPORTANT: Replace YOUR_APPS_SCRIPT_DEPLOYMENT_URL with your actual deployment URL -->
+  <iframe id="app-frame" src="YOUR_APPS_SCRIPT_DEPLOYMENT_URL" allow="clipboard-write"></iframe>
+
+  <script>
+    // Register Service Worker
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js')
+        .then(reg => console.log('SW registered:', reg.scope))
+        .catch(err => console.warn('SW registration failed:', err));
+    }
+
+    // Hide loader when iframe loads
+    const frame = document.getElementById('app-frame');
+    const loader = document.getElementById('loader');
+    frame.addEventListener('load', () => {
+      loader.style.opacity = '0';
+      setTimeout(() => loader.style.display = 'none', 300);
+    });
+
+    // Fallback: hide loader after 8 seconds regardless
+    setTimeout(() => {
+      if (loader.style.display !== 'none') {
+        loader.style.opacity = '0';
+        setTimeout(() => loader.style.display = 'none', 300);
+      }
+    }, 8000);
+
+    // Offline detection
+    const banner = document.getElementById('offline-banner');
+    window.addEventListener('online', () => { banner.style.display = 'none'; });
+    window.addEventListener('offline', () => { banner.style.display = 'block'; });
+    if (!navigator.onLine) banner.style.display = 'block';
+
+    // iOS standalone mode: prevent links from opening in Safari
+    if (window.navigator.standalone) {
+      document.addEventListener('click', function(e) {
+        var link = e.target.closest('a');
+        if (link && link.href && !link.target) {
+          e.preventDefault();
+          window.location = link.href;
+        }
+      });
+    }
+  </script>
+</body>
+</html>
