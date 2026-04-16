@@ -1,0 +1,69 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>CS2StreamDeckBridge</AssemblyName>
+    <RootNamespace>CS2StreamDeckBridge</RootNamespace>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>10</LangVersion>
+  </PropertyGroup>
+
+  <!--
+    Set CS2_GAME_PATH to your Cities Skylines 2 installation directory.
+    Default Steam path shown below. Adjust for your system.
+    Windows: C:\Program Files (x86)\Steam\steamapps\common\Cities Skylines II\Cities2_Data\Managed
+    Mac:     ~/Library/Application Support/Steam/steamapps/common/Cities Skylines II/Cities2_Data/Managed
+  -->
+  <PropertyGroup>
+    <CS2GamePath Condition="'$(CS2GamePath)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Cities Skylines II\Cities2_Data\Managed</CS2GamePath>
+    <BepInExPath Condition="'$(BepInExPath)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Cities Skylines II\BepInEx</BepInExPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- BepInEx core -->
+    <Reference Include="BepInEx">
+      <HintPath>$(BepInExPath)\core\BepInEx.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="BepInEx.Core">
+      <HintPath>$(BepInExPath)\core\BepInEx.Core.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="0Harmony">
+      <HintPath>$(BepInExPath)\core\0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+
+    <!-- Unity -->
+    <Reference Include="UnityEngine">
+      <HintPath>$(CS2GamePath)\UnityEngine.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>$(CS2GamePath)\UnityEngine.CoreModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+
+    <!-- Cities Skylines 2 game assemblies -->
+    <Reference Include="Game">
+      <HintPath>$(CS2GamePath)\Game.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Colossal.Core">
+      <HintPath>$(CS2GamePath)\Colossal.Core.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- Copy output to BepInEx plugins folder after build -->
+  <Target Name="DeployToBepInEx" AfterTargets="Build">
+    <Copy
+      SourceFiles="$(OutputPath)$(AssemblyName).dll"
+      DestinationFolder="$(BepInExPath)\plugins\CS2StreamDeckBridge"
+      SkipUnchangedFiles="true"
+      Condition="Exists('$(BepInExPath)\plugins')"
+    />
+  </Target>
+
+</Project>

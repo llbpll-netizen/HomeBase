@@ -1,0 +1,12 @@
+# CS2 mod build output
+cs2-mod/bin/
+cs2-mod/obj/
+
+# Stream Deck plugin build output
+streamdeck-plugin/bin/
+streamdeck-plugin/node_modules/
+streamdeck-plugin/dist/
+
+# OS
+.DS_Store
+Thumbs.db

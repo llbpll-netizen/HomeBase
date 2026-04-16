@@ -1,0 +1,23 @@
+{
+  "name": "cs2-streamdeck-plugin",
+  "version": "1.0.0",
+  "description": "Elgato Stream Deck plugin for Cities Skylines 2",
+  "main": "bin/plugin.js",
+  "scripts": {
+    "build":  "tsc --build",
+    "watch":  "tsc --build --watch",
+    "bundle": "npm run build && node scripts/bundle.js",
+    "dev":    "npm run watch"
+  },
+  "dependencies": {
+    "@elgato/streamdeck": "^1.0.0",
+    "ws":                 "^8.17.0"
+  },
+  "devDependencies": {
+    "@types/ws":          "^8.5.10",
+    "typescript":         "^5.4.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

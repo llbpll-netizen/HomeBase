@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Speed Action Settings</title>
+  <link rel="stylesheet" href="https://cdn.elgato.com/streamdeck/1.0/sdpi.css" />
+</head>
+<body>
+  <div class="sdpi-wrapper">
+    <div class="sdpi-item">
+      <div class="sdpi-item-label">Target Speed</div>
+      <select class="sdpi-item-value" id="targetSpeed">
+        <option value="1">1× (Normal)</option>
+        <option value="2">2× (Fast)</option>
+        <option value="3">3× (Fastest)</option>
+      </select>
+    </div>
+    <div class="sdpi-item sdpi-info-label">
+      <span class="sdpi-item-value">
+        When used on a dial, rotate to change speed and press to cycle.
+        This setting only applies when placed on a key.
+      </span>
+    </div>
+  </div>
+
+  <script>
+    const { connectElgatoStreamDeckSocket } = window;
+
+    let actionUUID = "", globalSettings = {}, actionSettings = { targetSpeed: 1 };
+
+    function connectSD(port, uuid, registerEvent, info) {
+      actionUUID = uuid;
+      const ws = new WebSocket(`ws://127.0.0.1:${port}`);
+
+      ws.onopen = () => {
+        ws.send(JSON.stringify({ event: registerEvent, uuid }));
+        ws.send(JSON.stringify({ event: "getSettings", context: uuid }));
+      };
+
+      ws.onmessage = ({ data }) => {
+        const msg = JSON.parse(data);
+        if (msg.event === "didReceiveSettings") {
+          actionSettings = msg.payload.settings || {};
+          document.getElementById("targetSpeed").value = String(actionSettings.targetSpeed ?? 1);
+        }
+      };
+
+      document.getElementById("targetSpeed").addEventListener("change", (e) => {
+        actionSettings.targetSpeed = parseInt(e.target.value, 10);
+        ws.send(JSON.stringify({ event: "setSettings", context: uuid, payload: actionSettings }));
+      });
+    }
+
+    if (typeof connectElgatoStreamDeckSocket === "function") {
+      connectElgatoStreamDeckSocket(
+        "{{port}}", "{{propertyInspectorUUID}}", "{{registerEvent}}", "{{info}}", connectSD
+      );
+    }
+  </script>
+</body>
+</html>

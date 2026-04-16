@@ -1,0 +1,92 @@
+{
+  "Author": "HomeBase",
+  "CodePath": "bin/plugin.js",
+  "Description": "Use your Elgato Stream Deck Neo to control Cities Skylines 2: pause, change speed, switch tools, open panels, and more.",
+  "Icon": "assets/imgs/plugin",
+  "Name": "Cities Skylines 2 Bridge",
+  "SDKVersion": 2,
+  "Software": {
+    "MinimumVersion": "6.4"
+  },
+  "Version": "1.0.0",
+  "UUID": "com.homebase.cs2streamdeck",
+  "Category": "Cities Skylines 2",
+  "CategoryIcon": "assets/imgs/category",
+
+  "Actions": [
+    {
+      "UUID": "com.homebase.cs2streamdeck.pause",
+      "Name": "Pause / Play",
+      "Icon": "assets/imgs/actions/pause",
+      "Tooltip": "Toggle pause or resume the simulation",
+      "Controllers": ["Keypad"],
+      "States": [
+        { "Image": "assets/imgs/actions/pause",    "Title": "⏸ Pause" },
+        { "Image": "assets/imgs/actions/play",     "Title": "▶ Play"  }
+      ]
+    },
+    {
+      "UUID": "com.homebase.cs2streamdeck.speed",
+      "Name": "Simulation Speed",
+      "Icon": "assets/imgs/actions/speed1",
+      "Tooltip": "Set simulation speed (1×, 2×, 3×). Use a key for a fixed speed or a dial to cycle.",
+      "Controllers": ["Keypad", "Encoder"],
+      "States": [
+        { "Image": "assets/imgs/actions/speed1", "Title": "1×" },
+        { "Image": "assets/imgs/actions/speed2", "Title": "2×" },
+        { "Image": "assets/imgs/actions/speed3", "Title": "3×" }
+      ],
+      "Encoder": {
+        "layout": "$X1",
+        "TriggerDescription": {
+          "Rotate": "Increase / decrease speed",
+          "Push":   "Cycle to next speed"
+        }
+      },
+      "PropertyInspectorPath": "assets/pi/speed.html"
+    },
+    {
+      "UUID": "com.homebase.cs2streamdeck.tool",
+      "Name": "Tool Selector",
+      "Icon": "assets/imgs/actions/bulldoze",
+      "Tooltip": "Activate a CS2 tool (Bulldoze, Road, Zone, Deselect). Press again to deselect.",
+      "Controllers": ["Keypad"],
+      "States": [
+        { "Image": "assets/imgs/actions/bulldoze", "Title": "Bulldoze" },
+        { "Image": "assets/imgs/actions/bulldoze", "Title": "● Active" }
+      ],
+      "PropertyInspectorPath": "assets/pi/tool.html"
+    },
+    {
+      "UUID": "com.homebase.cs2streamdeck.panel",
+      "Name": "Open Panel",
+      "Icon": "assets/imgs/actions/budget",
+      "Tooltip": "Open a specific CS2 info panel (Budget, Population, City Info, Transport)",
+      "Controllers": ["Keypad"],
+      "States": [
+        { "Image": "assets/imgs/actions/budget", "Title": "Budget" }
+      ],
+      "PropertyInspectorPath": "assets/pi/panel.html"
+    },
+    {
+      "UUID": "com.homebase.cs2streamdeck.screenshot",
+      "Name": "Screenshot",
+      "Icon": "assets/imgs/actions/screenshot",
+      "Tooltip": "Take a screenshot of the current view",
+      "Controllers": ["Keypad"],
+      "States": [
+        { "Image": "assets/imgs/actions/screenshot", "Title": "📷" }
+      ]
+    },
+    {
+      "UUID": "com.homebase.cs2streamdeck.stats",
+      "Name": "City Stats",
+      "Icon": "assets/imgs/actions/stats",
+      "Tooltip": "Display live city population and money on the key",
+      "Controllers": ["Keypad"],
+      "States": [
+        { "Image": "assets/imgs/actions/stats", "Title": "Stats" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Tool Action Settings</title>
+  <link rel="stylesheet" href="https://cdn.elgato.com/streamdeck/1.0/sdpi.css" />
+</head>
+<body>
+  <div class="sdpi-wrapper">
+    <div class="sdpi-item">
+      <div class="sdpi-item-label">Tool</div>
+      <select class="sdpi-item-value" id="toolAction">
+        <option value="selectBulldoze">Bulldoze</option>
+        <option value="selectRoad">Road</option>
+        <option value="selectZone">Zone</option>
+        <option value="deselectTool">Deselect (Default)</option>
+      </select>
+    </div>
+    <div class="sdpi-item sdpi-info-label">
+      <span class="sdpi-item-value">
+        Press the key once to activate the tool.
+        Press again while the tool is active to deselect it.
+      </span>
+    </div>
+  </div>
+
+  <script>
+    let actionUUID = "", actionSettings = { toolAction: "selectBulldoze" };
+
+    function connectSD(port, uuid) {
+      actionUUID = uuid;
+      const ws = new WebSocket(`ws://127.0.0.1:${port}`);
+
+      ws.onopen = () => {
+        ws.send(JSON.stringify({ event: "registerPropertyInspector", uuid }));
+        ws.send(JSON.stringify({ event: "getSettings", context: uuid }));
+      };
+
+      ws.onmessage = ({ data }) => {
+        const msg = JSON.parse(data);
+        if (msg.event === "didReceiveSettings") {
+          actionSettings = msg.payload.settings || {};
+          document.getElementById("toolAction").value = actionSettings.toolAction ?? "selectBulldoze";
+        }
+      };
+
+      document.getElementById("toolAction").addEventListener("change", (e) => {
+        actionSettings.toolAction = e.target.value;
+        ws.send(JSON.stringify({ event: "setSettings", context: uuid, payload: actionSettings }));
+      });
+    }
+
+    if (typeof connectElgatoStreamDeckSocket === "function") {
+      connectElgatoStreamDeckSocket("{{port}}", "{{propertyInspectorUUID}}", "{{registerEvent}}", "{{info}}", connectSD);
+    }
+  </script>
+</body>
+</html>

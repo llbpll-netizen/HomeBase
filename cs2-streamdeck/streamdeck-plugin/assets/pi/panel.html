@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Panel Action Settings</title>
+  <link rel="stylesheet" href="https://cdn.elgato.com/streamdeck/1.0/sdpi.css" />
+</head>
+<body>
+  <div class="sdpi-wrapper">
+    <div class="sdpi-item">
+      <div class="sdpi-item-label">Panel</div>
+      <select class="sdpi-item-value" id="panelAction">
+        <option value="openBudget">Budget (B)</option>
+        <option value="openPopulation">Population (P)</option>
+        <option value="openCityInfo">City Info (I)</option>
+        <option value="openTransport">Transport (T)</option>
+      </select>
+    </div>
+    <div class="sdpi-item sdpi-info-label">
+      <span class="sdpi-item-value">
+        Opens the selected info panel in Cities Skylines 2 using the game's default keybinding.
+      </span>
+    </div>
+  </div>
+
+  <script>
+    let actionSettings = { panelAction: "openBudget" };
+
+    function connectSD(port, uuid) {
+      const ws = new WebSocket(`ws://127.0.0.1:${port}`);
+      ws.onopen = () => {
+        ws.send(JSON.stringify({ event: "registerPropertyInspector", uuid }));
+        ws.send(JSON.stringify({ event: "getSettings", context: uuid }));
+      };
+      ws.onmessage = ({ data }) => {
+        const msg = JSON.parse(data);
+        if (msg.event === "didReceiveSettings") {
+          actionSettings = msg.payload.settings || {};
+          document.getElementById("panelAction").value = actionSettings.panelAction ?? "openBudget";
+        }
+      };
+      document.getElementById("panelAction").addEventListener("change", (e) => {
+        actionSettings.panelAction = e.target.value;
+        ws.send(JSON.stringify({ event: "setSettings", context: uuid, payload: actionSettings }));
+      });
+    }
+
+    if (typeof connectElgatoStreamDeckSocket === "function") {
+      connectElgatoStreamDeckSocket("{{port}}", "{{propertyInspectorUUID}}", "{{registerEvent}}", "{{info}}", connectSD);
+    }
+  </script>
+</body>
+</html>
